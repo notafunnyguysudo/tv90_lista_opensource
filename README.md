@@ -24,6 +24,29 @@ Assim, este projeto não se limita a reproduzir uma lista antiga: ele também fu
 
 O projeto pode ser executado diretamente no próprio computador, sem precisar acessar uma hospedagem. Basta clicar em "Baixar esse site", que baixará um arquivo chamado **`canal90tv.html`** e abri-lo em um navegador. Essa versão foi preparada para permitir a consulta local da interface e do catálogo, mantendo a experiência acessível mesmo quando o site original não estiver disponível. A reprodução dos vídeos, entretanto, depende de eles continuarem acessíveis no YouTube e de uma conexão com a internet.
 
+## Modo TV com controle pelo celular
+
+Na TV original, ao abrir o site numa Smart TV aparecia um QR code: escaneando com o celular, ele virava um controle remoto para ligar a TV, trocar canais e modos e mudar o volume. O `index.html` já tem o lado da TV desse recurso; a pasta `servidor/` traz a parte que faltava:
+
+- **`servidor/server.js`**: servidor Node.js que serve o site e faz a "ponte" (WebSocket) entre a TV e os celulares.
+- **`cast/controle.html`**: o controle remoto que abre no celular.
+- **`qr/index.html`**: página para digitar o código de 4 números mostrado na TV (alternativa ao QR code).
+- **`cast/tv-extra.js`**: mostra o QR code na tela da TV e envia ao celular modo, volume e lista de canais.
+
+Para rodar (precisa do [Node.js](https://nodejs.org) 18 ou mais novo):
+
+```sh
+cd servidor
+npm install
+npm start
+```
+
+Depois abra `http://IP-DO-COMPUTADOR:8090` no navegador da TV (ela é detectada e entra no modo TV sozinha). Também dá para forçar o modo TV em qualquer navegador com `http://IP-DO-COMPUTADOR:8090/?sala`. No celular, escaneie o QR code ou acesse `IP-DO-COMPUTADOR:8090/qr` e digite o código. O celular precisa estar na mesma rede da TV e do computador.
+
+O controle tem liga/desliga, canal +/−, volume +/−, mudo, teclado numérico, lista de canais, os modos Clássico/Ao Vivo/Kids/Música, navegação no menu da TV (setas, OK, voltar), legenda, relógio e timer. Vários celulares podem controlar a mesma TV, e o código continua o mesmo quando a TV recarrega a página.
+
+Configuração opcional por variáveis de ambiente: `PORT` (padrão `8090`), `SITE_DIR` (pasta do site, padrão a pasta do repositório) e `DATA_FILE` (onde ficam salvas as TVs pareadas, padrão `servidor/data/salas.json`).
+
 ## Sobre o conteúdo e os direitos autorais
 
 Este é um projeto independente, sem vínculo, afiliação, parceria ou autorização do Canal 90 ou de seus responsáveis. A iniciativa é uma homenagem à ideia original e uma tentativa de preservar e tornar acessível sua estrutura histórica.
