@@ -1,0 +1,13 @@
+services:
+  tv90:
+    build: .
+    image: tv90
+    container_name: tv90
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    volumes:
+      - tv90-dados:/data
+
+volumes:
+  tv90-dados:
