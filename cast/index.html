@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>TV 90</title>
+<!-- O index.html manda as Smart TVs para /cast/index.html?modo=tv. Aqui elas seguem
+     para o modo TV ("sala"). Com o servidor/server.js rodando, esse redirecionamento
+     é feito pelo próprio servidor; este arquivo cobre quem hospeda o site como
+     arquivos estáticos. -->
+<meta http-equiv="refresh" content="0; url=../?sala&amp;tv=1">
+<script>location.replace('../?sala&tv=1');</script>
+</head>
+<body></body>
+</html>

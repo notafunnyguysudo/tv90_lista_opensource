@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181c">
+<title>TV 90 · Conectar o celular</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #0a0b0d; color: #d9dee7; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+  main { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 18px; text-align: center; }
+  h1 { margin: 0; font-family: "VT323", monospace; font-weight: normal; font-size: 46px; letter-spacing: .06em; line-height: 1; }
+  .barras { display: flex; gap: 3px; height: 6px; margin: 6px auto 0; width: 150px; }
+  .barras span { flex: 1; }
+  p { margin: 0; line-height: 1.5; color: #a9b1bf; }
+  form { display: flex; flex-direction: column; gap: 12px; }
+  input { font-family: "VT323", monospace; font-size: 56px; letter-spacing: .3em; text-align: center; padding: 10px 0 6px .3em;
+    background: #0f1d12; color: #8dff9a; border: 2px solid #050806; border-radius: 14px; outline: none;
+    box-shadow: inset 0 0 18px rgba(0,0,0,.8); text-shadow: 0 0 6px rgba(141,255,154,.45); width: 100%; }
+  input:focus { border-color: #30c0ff; }
+  button, a.bt { font: inherit; font-weight: 700; font-size: 17px; padding: 15px; border: 0; border-radius: 14px; cursor: pointer;
+    background: #30c0ff; color: #001018; text-decoration: none; }
+  button:disabled { opacity: .5; }
+  a.bt.sec { background: #2a2e36; color: #d9dee7; }
+  .erro { color: #ff6b62; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>TV 90</h1>
+    <div class="barras"><span style="background:#fff"></span><span style="background:#ffd840"></span><span style="background:#30ff30"></span><span style="background:#30c0ff"></span><span style="background:#ff3030"></span></div>
+  </div>
+  <p>Digite o código que aparece na TV para usar este celular como controle remoto.</p>
+  <form id="f">
+    <input id="c" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="····" aria-label="Código da TV" autofocus>
+    <div class="erro" id="erro"></div>
+    <button id="ir" type="submit">Conectar</button>
+  </form>
+  <a class="bt sec" id="ultimo" href="/cast/controle.html" hidden>Voltar ao último controle</a>
+</main>
+<script>
+(function () {
+  var c = document.getElementById('c'), erro = document.getElementById('erro'), ir = document.getElementById('ir');
+  try { if (localStorage.getItem('tv90_controle_t')) document.getElementById('ultimo').hidden = false; } catch (e) {}
+  var q = new URLSearchParams(location.search).get('c');
+  if (q) c.value = q.replace(/\D/g, '');
+  c.addEventListener('input', function () { c.value = c.value.replace(/\D/g, ''); erro.textContent = ''; });
+  document.getElementById('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = c.value.replace(/\D/g, '');
+    if (v.length < 4) { erro.textContent = 'O código tem 4 números.'; return; }
+    ir.disabled = true;
+    fetch('/ponte/code?c=' + v, { cache: 'no-store' }).then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); })
+      .then(function (x) {
+        if (x[0] === 200 && x[1].t) location.href = '/cast/controle.html?t=' + x[1].t;
+        else { erro.textContent = 'Código não encontrado. Confira o número na TV.'; ir.disabled = false; }
+      })
+      .catch(function () { erro.textContent = 'Sem conexão com o servidor.'; ir.disabled = false; });
+  });
+  if (q && q.length >= 4) document.getElementById('f').requestSubmit();
+})();
+</script>
+</body>
+</html>

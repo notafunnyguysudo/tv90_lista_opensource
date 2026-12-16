@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#16181c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TV 90 · Controle</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --corpo: #1d2026;
+    --corpo2: #14161a;
+    --borda: #2c3038;
+    --tecla: #2a2e36;
+    --tecla-luz: #383d47;
+    --tecla-sombra: #0b0c0f;
+    --texto: #d9dee7;
+    --apagado: #7d8594;
+    --lcd: #0f1d12;
+    --lcd-txt: #8dff9a;
+    --lcd-dim: #3f7a48;
+    --vermelho: #e2453c;
+    --amarelo: #ffd840;
+    --azul: #30c0ff;
+    --verde: #30ff60;
+    --rosa: #ff5fa2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0a0b0d; color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; justify-content: center; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  .controle {
+    width: 100%; max-width: 430px; min-height: 100%;
+    padding: max(14px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, var(--corpo) 0%, var(--corpo2) 100%);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  @media (min-width: 480px) {
+    body { padding: 24px 0; }
+    .controle { min-height: 0; border-radius: 42px; border: 1px solid var(--borda);
+      box-shadow: 0 30px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); }
+  }
+
+  /* topo */
+  .topo { display: flex; align-items: center; justify-content: space-between; }
+  .marca { font-family: "VT323", monospace; font-size: 26px; letter-spacing: .06em; line-height: 1; }
+  .marca .barras { display: flex; gap: 2px; margin-top: 3px; height: 4px; }
+  .marca .barras span { flex: 1; }
+  .con { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--apagado); }
+  .con i { width: 9px; height: 9px; border-radius: 50%; background: #555; box-shadow: 0 0 0 3px rgba(85,85,85,.2); }
+  .con.ok i { background: var(--verde); box-shadow: 0 0 8px var(--verde); }
+  .con.meio i { background: var(--amarelo); box-shadow: 0 0 8px var(--amarelo); animation: pisca 1s steps(1) infinite; }
+  .con.erro i { background: var(--vermelho); box-shadow: 0 0 8px var(--vermelho); }
+  @keyframes pisca { 50% { opacity: .25; } }
+
+  /* visor */
+  .visor {
+    background: var(--lcd); border-radius: 12px; padding: 10px 14px 9px;
+    border: 2px solid #050806; box-shadow: inset 0 0 18px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.05);
+    font-family: "VT323", monospace; color: var(--lcd-txt); text-shadow: 0 0 6px rgba(141,255,154,.45);
+    min-height: 104px; display: flex; flex-direction: column; gap: 2px; overflow: hidden;
+  }
+  .visor .l1 { font-size: 30px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .visor .l2 { font-size: 19px; color: var(--lcd-txt); opacity: .85; display: flex; justify-content: space-between; gap: 10px; }
+  .visor .l3 { font-size: 17px; color: var(--lcd-dim); text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 18px; }
+  .vol { display: flex; align-items: center; gap: 6px; }
+  .vol .barra { display: flex; gap: 2px; }
+  .vol .barra b { width: 4px; height: 11px; background: var(--lcd-dim); }
+  .vol .barra b.on { background: var(--lcd-txt); box-shadow: 0 0 4px var(--lcd-txt); }
+  .visor.off .l1 { color: var(--lcd-dim); text-shadow: none; }
+
+  .aviso { font-size: 13px; text-align: center; color: var(--amarelo); min-height: 18px; margin: -4px 0; }
+
+  /* teclas */
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  .t {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: linear-gradient(180deg, var(--tecla-luz), var(--tecla));
+    border-radius: 14px; min-height: 50px; font-size: 13px; font-weight: 600; letter-spacing: .04em;
+    box-shadow: 0 3px 0 var(--tecla-sombra), 0 5px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+    transition: transform 60ms, box-shadow 60ms, filter 60ms;
+  }
+  .t svg { width: 22px; height: 22px; }
+  .t small { font-size: 10px; font-weight: 500; color: var(--apagado); letter-spacing: .06em; }
+  .t:active, .t.apertada { transform: translateY(2px); box-shadow: 0 1px 0 var(--tecla-sombra), 0 2px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05); filter: brightness(1.15); }
+  .t:disabled { opacity: .35; }
+  .linha { display: grid; gap: 10px; }
+  .l3c { grid-template-columns: repeat(3, 1fr); }
+  .l4c { grid-template-columns: repeat(4, 1fr); }
+  .l2c { grid-template-columns: repeat(2, 1fr); }
+
+  .power { background: linear-gradient(180deg, #f0574e, #b8302a); color: #fff; }
+  .power small { color: rgba(255,255,255,.75); }
+
+  /* bloco central: VOL | direcional | CH */
+  .centro { display: grid; grid-template-columns: 64px 1fr 64px; gap: 12px; align-items: center; }
+  .balanca { display: flex; flex-direction: column; border-radius: 32px; overflow: hidden;
+    background: linear-gradient(180deg, var(--tecla-luz), var(--tecla));
+    box-shadow: 0 3px 0 var(--tecla-sombra), 0 6px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08); }
+  .balanca button { height: 72px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 300; }
+  .balanca button:active, .balanca button.apertada { background: rgba(255,255,255,.08); }
+  .balanca .rot { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--apagado); padding: 4px 0; border-top: 1px solid rgba(0,0,0,.3); border-bottom: 1px solid rgba(255,255,255,.04); }
+
+  .dpad { position: relative; width: 100%; max-width: 210px; aspect-ratio: 1; margin: 0 auto; border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #343943, #22262d);
+    box-shadow: 0 4px 0 var(--tecla-sombra), 0 8px 16px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08); }
+  .dpad button { position: absolute; display: flex; align-items: center; justify-content: center; color: #c5ccd8; }
+  .dpad button svg { width: 26px; height: 26px; }
+  .dpad .cima, .dpad .baixo { left: 30%; width: 40%; height: 30%; }
+  .dpad .cima { top: 0; } .dpad .baixo { bottom: 0; }
+  .dpad .esq, .dpad .dir { top: 30%; height: 40%; width: 30%; }
+  .dpad .esq { left: 0; } .dpad .dir { right: 0; }
+  .dpad .cima:active, .dpad .baixo:active, .dpad .esq:active, .dpad .dir:active,
+  .dpad .apertada { color: #fff; filter: drop-shadow(0 0 6px rgba(48,192,255,.8)); }
+  .dpad .ok { left: 31%; top: 31%; width: 38%; height: 38%; border-radius: 50%;
+    background: linear-gradient(180deg, #454b57, #2c3038); font-weight: 700; font-size: 16px; letter-spacing: .06em;
+    box-shadow: 0 3px 0 var(--tecla-sombra), inset 0 1px 0 rgba(255,255,255,.1); }
+  .dpad .ok:active, .dpad .ok.apertada { transform: translateY(2px); box-shadow: 0 1px 0 var(--tecla-sombra); }
+
+  /* modos */
+  .modos .t { min-height: 46px; font-size: 12px; border-bottom: 3px solid transparent; }
+  .modos .t[data-m="PADRAO"] { --c: var(--amarelo); }
+  .modos .t[data-m="AOVIVO"] { --c: var(--vermelho); }
+  .modos .t[data-m="KIDS"] { --c: var(--verde); }
+  .modos .t[data-m="MUSICA"] { --c: var(--azul); }
+  .modos .t::before { content: ""; position: absolute; top: 7px; width: 18px; height: 3px; border-radius: 2px; background: var(--c); opacity: .5; }
+  .modos .t.atual { box-shadow: 0 3px 0 var(--tecla-sombra), 0 0 0 2px var(--c), 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); }
+  .modos .t.atual::before { opacity: 1; box-shadow: 0 0 6px var(--c); }
+
+  .num .t { font-size: 22px; font-weight: 500; min-height: 52px; }
+  .num .t.p { font-size: 12px; font-weight: 600; }
+
+  .secao { font-size: 10px; font-weight: 700; letter-spacing: .16em; color: var(--apagado); margin: 2px 0 -6px 4px; }
+
+  /* lista de canais */
+  .folha { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.6); display: none; align-items: flex-end; justify-content: center; }
+  .folha.aberta { display: flex; }
+  .folha .caixa { width: 100%; max-width: 430px; max-height: 78vh; background: #1b1e24; border-radius: 22px 22px 0 0;
+    padding: 14px 14px max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px;
+    border-top: 1px solid var(--borda); animation: sobe 220ms ease-out; }
+  @keyframes sobe { from { transform: translateY(40px); opacity: 0; } }
+  .folha h2 { margin: 0; font-family: "VT323", monospace; font-weight: normal; font-size: 26px; display: flex; justify-content: space-between; align-items: center; }
+  .folha h2 button { font-size: 15px; color: var(--apagado); padding: 6px 10px; }
+  .lista { overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 6px; }
+  .lista button { text-align: left; background: var(--tecla); border-radius: 12px; padding: 11px 12px; display: flex; gap: 10px; align-items: baseline; }
+  .lista button b { font-family: "VT323", monospace; font-size: 22px; color: var(--lcd-txt); font-weight: normal; min-width: 26px; }
+  .lista button span { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lista button.atual { outline: 2px solid var(--lcd-txt); }
+
+  /* sessão expirada */
+  .fim { position: fixed; inset: 0; z-index: 20; background: rgba(10,11,13,.96); display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px; padding: 30px; text-align: center; }
+  .fim.aberta { display: flex; }
+  .fim p { margin: 0; line-height: 1.5; color: var(--texto); }
+  .fim a { display: inline-block; padding: 14px 22px; border-radius: 14px; background: var(--azul); color: #001018; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<main class="controle" id="controle">
+  <div class="topo">
+    <div class="marca">TV 90
+      <div class="barras"><span style="background:#fff"></span><span style="background:#ffd840"></span><span style="background:#30ff30"></span><span style="background:#30c0ff"></span><span style="background:#ff3030"></span></div>
+    </div>
+    <div class="con meio" id="con"><i></i><span id="conTxt">conectando…</span></div>
+  </div>
+
+  <div class="visor off" id="visor">
+    <div class="l1" id="v1">— — —</div>
+    <div class="l2"><span id="v2">aguardando a TV</span><span class="vol" id="vVol"></span></div>
+    <div class="l3" id="v3"></div>
+  </div>
+  <div class="aviso" id="aviso"></div>
+
+  <div class="linha l3c">
+    <button class="t power" data-c="power" aria-label="Ligar ou desligar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+      <small id="bPowerTxt">LIGAR</small></button>
+    <button class="t" data-c="mute" id="bMudo" aria-label="Mudo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>
+      <small>MUDO</small></button>
+    <button class="t" data-c="info" aria-label="Informações">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+      <small>INFO</small></button>
+  </div>
+
+  <div class="centro">
+    <div class="balanca" aria-label="Volume">
+      <button data-c="volup" data-rep aria-label="Aumentar volume">+</button>
+      <div class="rot">VOL</div>
+      <button data-c="voldown" data-rep aria-label="Diminuir volume">−</button>
+    </div>
+    <div class="dpad">
+      <button class="cima" data-c="chup" data-rep aria-label="Cima"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 6l7 9H5z"/></svg></button>
+      <button class="baixo" data-c="chdown" data-rep aria-label="Baixo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 18l7-9H5z"/></svg></button>
+      <button class="esq" data-c="voldown" data-rep aria-label="Esquerda"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 12l9-7v14z"/></svg></button>
+      <button class="dir" data-c="volup" data-rep aria-label="Direita"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 12l-9-7v14z"/></svg></button>
+      <button class="ok" data-c="ok">OK</button>
+    </div>
+    <div class="balanca" aria-label="Canal">
+      <button data-c="chup" data-rep aria-label="Próximo canal">+</button>
+      <div class="rot">CH</div>
+      <button data-c="chdown" data-rep aria-label="Canal anterior">−</button>
+    </div>
+  </div>
+
+  <div class="linha l3c">
+    <button class="t" data-c="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><small>MENU</small></button>
+    <button class="t" data-c="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><small>VOLTAR</small></button>
+    <button class="t" id="bCanais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 3l4 3 4-3"/></svg><small>CANAIS</small></button>
+  </div>
+
+  <div class="secao">MODOS</div>
+  <div class="linha l4c modos">
+    <button class="t" data-m="PADRAO" data-c="shortcut" data-a="mode-padrao">CLÁSSICO</button>
+    <button class="t" data-m="AOVIVO" data-c="shortcut" data-a="mode-aovivo">AO VIVO</button>
+    <button class="t" data-m="KIDS" data-c="shortcut" data-a="mode-kids">KIDS</button>
+    <button class="t" data-m="MUSICA" data-c="shortcut" data-a="mode-musica">MÚSICA</button>
+  </div>
+
+  <div class="secao">TECLADO</div>
+  <div class="linha l3c num">
+    <button class="t" data-c="digit" data-a="1">1</button>
+    <button class="t" data-c="digit" data-a="2">2</button>
+    <button class="t" data-c="digit" data-a="3">3</button>
+    <button class="t" data-c="digit" data-a="4">4</button>
+    <button class="t" data-c="digit" data-a="5">5</button>
+    <button class="t" data-c="digit" data-a="6">6</button>
+    <button class="t" data-c="digit" data-a="7">7</button>
+    <button class="t" data-c="digit" data-a="8">8</button>
+    <button class="t" data-c="digit" data-a="9">9</button>
+    <button class="t p" data-c="shortcut" data-a="sap" id="bCC">LEGENDA</button>
+    <button class="t" data-c="digit" data-a="0">0</button>
+    <button class="t p" data-c="clock">RELÓGIO</button>
+  </div>
+  <div class="linha l2c">
+    <button class="t p" data-c="shortcut" data-a="timer">TIMER</button>
+    <button class="t p" data-c="modes">MENU DE MODOS</button>
+  </div>
+</main>
+
+<div class="folha" id="folha">
+  <div class="caixa">
+    <h2>CANAIS <button id="fechaFolha">fechar ✕</button></h2>
+    <div class="lista" id="lista"></div>
+  </div>
+</div>
+
+<div class="fim" id="fim">
+  <p id="fimTxt"><b>Este controle não está mais pareado.</b><br>A TV gerou um código novo. Escaneie o QR code que aparece na TV de novo, ou digite o código.</p>
+  <a href="/qr">Digitar o código</a>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'tv90_controle_t';
+  var qs = new URLSearchParams(location.search);
+  var T = (qs.get('t') || '').replace(/[^a-f0-9]/gi, '');
+  if (T) { try { localStorage.setItem(KEY, T); } catch (e) {} }
+  else { try { T = localStorage.getItem(KEY) || ''; } catch (e) {} }
+  if (!T) { location.replace('/qr'); return; }
+  if (qs.get('t')) history.replaceState(null, '', location.pathname + '?t=' + T);
+
+  var $ = function (id) { return document.getElementById(id); };
+  var ws = null, falhas = 0, tvOn = false, st = null, fim = false, pendT = null;
+
+  function conStatus(cls, txt) { $('con').className = 'con ' + cls; $('conTxt').textContent = txt; }
+  function aviso(txt) { $('aviso').textContent = txt || ''; }
+
+  function conecta() {
+    if (fim) return;
+    conStatus('meio', 'conectando…');
+    var abriu = false;
+    try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ponte/cel?t=' + T); }
+    catch (e) { return caiu(false); }
+    ws.onopen = function () { abriu = true; falhas = 0; render(); };
+    ws.onmessage = function (ev) {
+      if (ev.data === 'pong') return;
+      var j; try { j = JSON.parse(ev.data); } catch (e) { return; }
+      if (typeof j.tv === 'boolean') tvOn = j.tv;
+      if (j.st) st = j.st;
+      render();
+    };
+    ws.onclose = function (ev) {
+      ws = null;
+      if (ev && ev.code === 4410) return expirou();
+      caiu(abriu);
+    };
+    ws.onerror = function () {};
+  }
+  function caiu(abriu) {
+    tvOn = false;
+    falhas++;
+    conStatus('erro', 'sem conexão');
+    render();
+    if (!abriu && falhas >= 2) {
+      fetch('/ponte/sala?t=' + T, { cache: 'no-store' }).then(function (r) {
+        if (r.status === 404) expirou(); else agenda();
+      }).catch(agenda);
+    } else agenda();
+  }
+  function agenda() { clearTimeout(pendT); pendT = setTimeout(conecta, Math.min(8000, 800 * falhas)); }
+  function expirou() {
+    fim = true;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    $('fim').classList.add('aberta');
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !ws && !fim) { clearTimeout(pendT); falhas = 0; conecta(); }
+  });
+  setInterval(function () { if (ws && ws.readyState === 1) { try { ws.send('ping'); } catch (e) {} } }, 25000);
+
+  function manda(c, a) {
+    if (!ws || ws.readyState !== 1) { aviso('Sem conexão com o servidor…'); return; }
+    if (!tvOn) { aviso('A TV não está conectada. Abra o TV 90 na TV.'); return; }
+    var m = { c: c }; if (a !== undefined) m.a = a;
+    try { ws.send(JSON.stringify(m)); } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+  }
+
+  function render() {
+    if (ws && ws.readyState === 1) conStatus(tvOn ? 'ok' : 'meio', tvOn ? 'TV conectada' : 'esperando a TV');
+    var v = $('visor');
+    if (!tvOn || !st) {
+      v.className = 'visor off';
+      $('v1').textContent = '— — —';
+      $('v2').textContent = tvOn ? 'carregando…' : 'TV desconectada';
+      $('v3').textContent = tvOn ? '' : 'abra o TV 90 na TV';
+      $('vVol').innerHTML = '';
+      aviso('');
+      marcaModo('');
+      $('bPowerTxt').textContent = 'LIGAR';
+      return;
+    }
+    var ligada = !!st.powered;
+    v.className = 'visor' + (ligada ? '' : ' off');
+    if (!ligada) {
+      $('v1').textContent = 'TV DESLIGADA';
+      $('v2').textContent = 'aperte ⏻ para ligar';
+      $('v3').textContent = '';
+      $('vVol').innerHTML = '';
+    } else {
+      var nome = String(st.name || '').toUpperCase();
+      $('v1').textContent = st.pool ? nome || (st.modoNome || '') : (st.ch != null ? String(st.ch).padStart(2, '0') + ' · ' : '') + nome;
+      $('v2').textContent = 'MODO ' + (st.modoNome || '—') + (st.cc ? ' · CC' : '');
+      $('v3').textContent = st.titulo || '';
+      if (st.mudo) $('vVol').innerHTML = 'MUDO';
+      else if (typeof st.vol === 'number') {
+        var max = st.volMax || 20, n = Math.round(st.vol / max * 10), h = '';
+        for (var i = 0; i < 10; i++) h += '<b' + (i < n ? ' class="on"' : '') + '></b>';
+        $('vVol').innerHTML = 'VOL <span class="barra">' + h + '</span>';
+      } else $('vVol').innerHTML = '';
+    }
+    marcaModo(ligada ? st.modo : '');
+    $('bPowerTxt').textContent = ligada ? 'DESLIGAR' : 'LIGAR';
+    aviso(st.game ? 'Jogo na TV: setas movem, OK pausa' : st.menu ? 'Menu aberto na TV: use as setas e OK' : st.modal ? 'Aviso na TV: OK para fechar' : '');
+    $('bCC').classList.toggle('apertada', !!st.cc);
+    if ($('folha').classList.contains('aberta')) lista();
+  }
+  function marcaModo(m) {
+    document.querySelectorAll('.modos .t').forEach(function (b) { b.classList.toggle('atual', b.dataset.m === m); });
+  }
+
+  // teclas: toque simples + repetir segurando (volume / canal / setas)
+  document.querySelectorAll('[data-c]').forEach(function (b) {
+    var rep = b.hasAttribute('data-rep'), t1 = null, t2 = null, ja = false;
+    var vai = function () { manda(b.dataset.c, b.dataset.a); };
+    var solta = function () { clearTimeout(t1); clearInterval(t2); b.classList.remove('apertada'); };
+    b.addEventListener('pointerdown', function (e) {
+      if (e.button > 0) return;
+      e.preventDefault();
+      ja = true;
+      b.classList.add('apertada');
+      vai();
+      if (rep) t1 = setTimeout(function () { t2 = setInterval(vai, 170); }, 450);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { b.addEventListener(ev, solta); });
+    // teclado / leitor de tela (sem ponteiro)
+    b.addEventListener('click', function () { if (!ja) vai(); ja = false; });
+  });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  // lista de canais
+  function lista() {
+    var el = $('lista');
+    if (!st || !st.chs || !st.chs.length) { el.innerHTML = '<p style="grid-column:1/-1;color:#7d8594">A lista aparece quando a TV estiver ligada.</p>'; return; }
+    if (st.pool) { el.innerHTML = '<p style="grid-column:1/-1;color:#7d8594">No modo ' + (st.modoNome || '') + ' a programação não é por canais. Use CH + e CH −.</p>'; return; }
+    el.innerHTML = st.chs.slice().sort(function (a, b) { return a[0] - b[0]; }).map(function (c) {
+      return '<button data-n="' + c[0] + '"' + (c[0] === st.ch ? ' class="atual"' : '') + '><b>' + String(c[0]).padStart(2, '0') + '</b><span>' +
+        String(c[1]).replace(/[&<>]/g, '') + '</span></button>';
+    }).join('');
+  }
+  $('lista').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-n]');
+    if (!b) return;
+    var n = String(b.dataset.n).padStart(2, '0');
+    n.split('').forEach(function (d, i) { setTimeout(function () { manda('digit', d); }, i * 120); });
+    $('folha').classList.remove('aberta');
+  });
+  $('bCanais').addEventListener('click', function () { lista(); $('folha').classList.add('aberta'); });
+  $('fechaFolha').addEventListener('click', function () { $('folha').classList.remove('aberta'); });
+  $('folha').addEventListener('click', function (e) { if (e.target === $('folha')) $('folha').classList.remove('aberta'); });
+
+  render();
+  conecta();
+})();
+</script>
+</body>
+</html>
